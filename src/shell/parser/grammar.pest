@@ -1,15 +1,17 @@
 WHITESPACE = _{ " " | "\n" | "\t" | "\r" }
 COMMENT    = _{ "#" ~ (!"\n" ~ ANY)* }
 
-PROGRAM = { SOI ~ (command ~ (operator ~ command)*)? ~ EOI }
+PROGRAM = { SOI ~ command? ~ EOI }
 
 quoted = @{ "\"" ~ (!"\"" ~ ANY)* ~ "\"" }
-word   = @{ (!WHITESPACE ~ ANY)+ }
+word   = @{ (!WHITESPACE ~ !pipe_operator ~ ANY)+ }
 
 // zsh also supports this: "ec"ho, we won't as it's an awful syntax
-command  = { name ~ argument* }
+program  = { name ~ argument* }
 name     = { quoted | word }
 argument = { quoted | word }
 
-operator = { pipe }
-pipe     = { "|" }
+pipe_operator = _{ "|" }
+pipe          =  { program ~ (pipe_operator ~ program)+ }
+
+command = { pipe | program }

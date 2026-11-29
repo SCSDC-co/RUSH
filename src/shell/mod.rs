@@ -88,7 +88,8 @@ impl Shell {
                     last_status = 0;
                 }
                 Err(ReadlineError::Eof) => {
-                    builtins::implementation::exit(self, &[])?;
+                    let mut stdout = io::stdout().lock();
+                    builtins::implementation::exit(self, &[], &mut stdout)?;
                 }
                 Err(e) => {
                     rush_error!("Failed to read the line: {e}");
