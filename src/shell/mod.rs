@@ -80,7 +80,7 @@ impl Shell {
                         Ok(None) => last_status,
                         Err(e) => {
                             eprintln!("{e}");
-                            last_status
+                            2
                         }
                     };
                 }
