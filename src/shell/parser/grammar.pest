@@ -1,7 +1,7 @@
 WHITESPACE = _{ " " | "\n" | "\t" | "\r" }
 COMMENT    = _{ "#" ~ (!"\n" ~ ANY)* }
 
-PROGRAM = _{ SOI ~ command ~ EOI }
+PROGRAM = { SOI ~ (command ~ (operator ~ command)*)? ~ EOI }
 
 quoted = @{ "\"" ~ (!"\"" ~ ANY)* ~ "\"" }
 word   = @{ (!WHITESPACE ~ ANY)+ }
@@ -10,3 +10,6 @@ word   = @{ (!WHITESPACE ~ ANY)+ }
 command  = { name ~ argument* }
 name     = { quoted | word }
 argument = { quoted | word }
+
+operator = { pipe }
+pipe     = { "|" }

@@ -2,25 +2,31 @@ use pest::iterators::Pair;
 
 use crate::shell::parser::Rule;
 
+pub mod command;
+
 #[derive(Debug)]
-pub enum AstRush {
+pub enum RushAst {
     Command { name: String, args: Vec<String> },
 }
 
-impl AstRush {
-    pub fn eval(&self, shell: &mut crate::shell::Shell) -> anyhow::Result<()> {
+impl RushAst {
+    pub fn eval(&self, shell: &mut crate::shell::Shell) -> i32 {
         match self {
             Self::Command { name, args } => {
-                super::execute_command::execute_command(shell, name, args)?;
+                match super::execute_command::execute_command(shell, name, args) {
+                    Ok(status) => status,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        1
+                    }
+                }
             }
         }
-
-        Ok(())
     }
 }
 
-impl TryFrom<Pair<'_, Rule>> for AstRush {
-    type Error = anyhow::Error;
+impl TryFrom<Pair<'_, Rule>> for RushAst {
+    type Error = miette::Error;
 
     fn try_from(pair: Pair<'_, Rule>) -> Result<Self, Self::Error> {
         match pair.as_rule() {
@@ -29,7 +35,7 @@ impl TryFrom<Pair<'_, Rule>> for AstRush {
 
                 let name = inner
                     .next()
-                    .ok_or_else(|| anyhow::anyhow!("Missing command name"))?
+                    .ok_or_else(|| miette::miette!("Missing command name"))?
                     .to_string();
 
                 let args: Vec<String> = inner
@@ -43,9 +49,9 @@ impl TryFrom<Pair<'_, Rule>> for AstRush {
                     })
                     .collect();
 
-                Ok(AstRush::Command { name, args })
+                Ok(RushAst::Command { name, args })
             }
-            rule => anyhow::bail!("Expected command, got {rule:?}"),
+            rule => miette::bail!("Expected command, got {rule:?}"),
         }
     }
 }

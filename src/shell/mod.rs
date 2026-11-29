@@ -1,7 +1,12 @@
 use std::{env, fs::OpenOptions, io, path::PathBuf};
 
-use anyhow::Context;
+use miette::IntoDiagnostic;
+
+use miette::Context;
 use rustyline::{CompletionType, Config, Editor, error::ReadlineError};
+
+use crate::errors;
+use crate::rush_error;
 
 pub mod builtins;
 pub mod helper;
@@ -32,7 +37,7 @@ impl Shell {
     }
 
     /// Runs the actual shell
-    pub fn run(&mut self) -> anyhow::Result<()> {
+    pub fn run(&mut self) -> Result<(), errors::RushError> {
         let mut last_status = 0;
 
         match OpenOptions::new()
@@ -50,9 +55,11 @@ impl Shell {
             .auto_add_history(true)
             .build();
 
-        let mut rl = Editor::<helper::RushHelper, _>::with_config(config)?;
+        let mut rl = Editor::<helper::RushHelper, _>::with_config(config).into_diagnostic()?;
 
-        rl.load_history(&self.history_file)?;
+        if let Err(e) = rl.load_history(&self.history_file) {
+            rush_error!("Failed to load history: {e}");
+        }
 
         while !self.quit {
             let readline = rl.readline(&format!("{} | {last_status} > ", self.cwd.display()));
@@ -64,9 +71,18 @@ impl Shell {
                         continue;
                     }
 
-                    let ast = parser::parse_command(i.as_str())?;
+                    if let Err(e) = rl.append_history(&self.history_file) {
+                        rush_error!("Failed to save history: {e}");
+                    }
 
-                    ast.eval(self)?;
+                    last_status = match parser::parse_command(i.as_str()) {
+                        Ok(Some(ast)) => ast.eval(self),
+                        Ok(None) => last_status,
+                        Err(e) => {
+                            eprintln!("{e}");
+                            last_status
+                        }
+                    };
                 }
                 Err(ReadlineError::Interrupted) => {
                     last_status = 0;
@@ -75,12 +91,10 @@ impl Shell {
                     builtins::implementation::exit(self, &[])?;
                 }
                 Err(e) => {
-                    eprintln!("Failed to read the line: {e}");
+                    rush_error!("Failed to read the line: {e}");
                     last_status = 1;
                 }
             }
-
-            rl.append_history(&self.history_file)?;
         }
 
         Ok(())

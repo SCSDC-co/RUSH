@@ -1,7 +1,10 @@
+use miette::IntoDiagnostic;
+
+mod errors;
 mod shell;
 
-fn main() -> anyhow::Result<()> {
-    let mut shell = shell::Shell::new()?;
+fn main() -> Result<(), errors::RushError> {
+    let mut shell = shell::Shell::new().into_diagnostic()?;
 
     shell.run()
 }

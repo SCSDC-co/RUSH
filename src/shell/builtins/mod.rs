@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 pub mod implementation;
 
-type BuiltinFn = fn(&mut super::Shell, &[String]) -> anyhow::Result<i32>;
+type BuiltinFn = fn(&mut super::Shell, &[String]) -> miette::Result<i32>;
 
 pub struct Builtin {
     pub function: BuiltinFn,
@@ -50,7 +50,7 @@ static BUILTINS: &[Builtin] = &[
 ];
 
 impl super::Shell {
-    pub fn execute_builtin(&mut self, name: &str, args: &[String]) -> anyhow::Result<Option<i32>> {
+    pub fn execute_builtin(&mut self, name: &str, args: &[String]) -> miette::Result<Option<i32>> {
         if let Some(builtin) = BUILTINS.iter().find(|b| b.aliases.contains(&name)) {
             return Ok(Some((builtin.function)(self, args)?));
         }

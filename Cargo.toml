@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.105"
 dirs = "7.0.0"
+miette = "7.6.0"
 owo-colors = "4.4.0"
 pest = { version = "2.9.7", features = ["miette-error"] }
 pest_derive = "2.9.7"
