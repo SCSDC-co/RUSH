@@ -7,4 +7,6 @@ edition = "2024"
 anyhow = "1.0.105"
 dirs = "7.0.0"
 owo-colors = "4.4.0"
+pest = { version = "2.9.7", features = ["miette-error"] }
+pest_derive = "2.9.7"
 rustyline = { version = "19.0.0", features = ["derive"] }

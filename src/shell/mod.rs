@@ -4,8 +4,8 @@ use anyhow::Context;
 use rustyline::{CompletionType, Config, Editor, error::ReadlineError};
 
 pub mod builtins;
-pub mod execute_command;
 pub mod helper;
+pub mod parser;
 
 /// This is the shell, with all of his commands, and built-ins
 #[derive(Debug)]
@@ -64,7 +64,9 @@ impl Shell {
                         continue;
                     }
 
-                    last_status = self.execute_command(i)?;
+                    let ast = parser::parse_command(i.as_str())?;
+
+                    ast.eval(self)?;
                 }
                 Err(ReadlineError::Interrupted) => {
                     last_status = 0;

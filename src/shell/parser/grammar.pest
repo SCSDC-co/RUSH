@@ -1,0 +1,12 @@
+WHITESPACE = _{ " " | "\n" | "\t" | "\r" }
+COMMENT    = _{ "#" ~ (!"\n" ~ ANY)* }
+
+PROGRAM = _{ SOI ~ command ~ EOI }
+
+quoted = @{ "\"" ~ (!"\"" ~ ANY)* ~ "\"" }
+word   = @{ (!WHITESPACE ~ ANY)+ }
+
+// zsh also supports this: "ec"ho, we won't as it's an awful syntax
+command  = { name ~ argument* }
+name     = { quoted | word }
+argument = { quoted | word }
