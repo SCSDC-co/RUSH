@@ -59,6 +59,11 @@ impl Shell {
 
             match readline {
                 Ok(i) => {
+                    if i.is_empty() {
+                        last_status = 0;
+                        continue;
+                    }
+
                     last_status = self.execute_command(i)?;
                 }
                 Err(ReadlineError::Interrupted) => {

@@ -34,7 +34,7 @@ static BUILTINS: &[Builtin] = &[
     },
     Builtin {
         function: implementation::history,
-        description: "Prints the last N history entries",
+        description: "Prints the last N history entries (if no one is provided the whole history is printed)",
         aliases: &["history"],
     },
     Builtin {
